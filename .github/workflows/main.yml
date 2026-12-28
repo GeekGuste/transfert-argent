@@ -60,4 +60,4 @@ jobs:
           source: "deploy_files/*"
           target: "/home/${{ secrets.ftp_prod_usr }}/web/VOTRE_DOMAINE/public_html/"
           strip_components: 1
-          rm: true
+          debug: true
