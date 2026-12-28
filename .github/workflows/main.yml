@@ -50,13 +50,14 @@ jobs:
           name: deploiement
           path: ./deploy_files
 
-      - name: Sync files to HestiaCP via SFTP
-        uses: easingthemes/ssh-deploy@v5.1.0
+      - name: Sync files to HestiaCP via SCP
+        uses: appleboy/scp-action@v0.1.7
         with:
-          REMOTE_HOST: ${{ secrets.ftp_prod_host }}
-          REMOTE_USER: ${{ secrets.ftp_prod_usr }}
-          REMOTE_PORT: 22
-          SERVER_PASSWORD: ${{ secrets.ftp_prod_password }}
-          SOURCE: "deploy_files/"
-          TARGET: "/home/${{ secrets.ftp_prod_usr }}/web/VOTRE_DOMAINE/public_html/"
-          ARGS: "-rlgoDzvc -i --delete"
+          host: ${{ secrets.ftp_prod_host }}
+          username: ${{ secrets.ftp_prod_usr }}
+          password: ${{ secrets.ftp_prod_password }}
+          port: 22
+          source: "deploy_files/*"
+          target: "/home/${{ secrets.ftp_prod_usr }}/web/VOTRE_DOMAINE/public_html/"
+          strip_components: 1
+          rm: true
