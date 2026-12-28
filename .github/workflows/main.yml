@@ -50,14 +50,11 @@ jobs:
           name: deploiement
           path: ./deploy_files
 
-      - name: Sync files to HestiaCP via SCP
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.ftp_prod_host }}
-          username: ${{ secrets.ftp_prod_usr }}
-          password: ${{ secrets.ftp_prod_password }}
-          port: 22
-          source: "deploy_files/*"
-          target: "/home/${{ secrets.ftp_prod_usr }}/web/VOTRE_DOMAINE/public_html/"
-          strip_components: 1
-          debug: true
+      - name: Deploy to HestiaCP via RSYNC
+        env:
+          SSHPASS: ${{ secrets.ftp_prod_password }}
+        run: |
+          sudo apt-get update && sudo apt-get install -y sshpass
+          sshpass -e rsync -avz --delete -e "ssh -o StrictHostKeyChecking=no -p 22" \
+            deploy_files/ \
+            ${{ secrets.ftp_prod_usr }}@${{ secrets.ftp_prod_host }}:/home/${{ secrets.ftp_prod_usr }}/web/VOTRE_DOMAINE/public_html/
