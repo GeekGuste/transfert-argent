@@ -50,11 +50,13 @@ jobs:
           name: deploiement
           path: ./deploy_files
 
-      - name: Deploy to HestiaCP via RSYNC
+      - name: Deploy to HestiaCP via SFTP (lftp)
         env:
           SSHPASS: ${{ secrets.ftp_prod_password }}
         run: |
-          sudo apt-get update && sudo apt-get install -y sshpass
-          sshpass -e rsync -avz --delete -e "ssh -o StrictHostKeyChecking=no -p 22" \
-            deploy_files/ \
-            ${{ secrets.ftp_prod_usr }}@${{ secrets.ftp_prod_host }}:/home/${{ secrets.ftp_prod_usr }}/web/VOTRE_DOMAINE/public_html/
+          sudo apt-get update && sudo apt-get install -y lftp
+          lftp -u "${{ secrets.ftp_prod_usr }}","$SSHPASS" -p 22 sftp://${{ secrets.ftp_prod_host }} -e "
+            set sftp:auto-confirm yes;
+            mirror -R --delete --verbose deploy_files/ /home/${{ secrets.ftp_prod_usr }}/web/VOTRE_DOMAINE/public_html/;
+            bye
+          "
