@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
 
       - name: Use Node.js
         uses: actions/setup-node@v4
@@ -37,25 +37,26 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: deploiement
-          path: ./www/dist/www
+          path: ./www/dist/www/browser
 
   deploy:
     name: Deploy 🚀
     needs: build
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v2
-
       - name: Download artifact
         uses: actions/download-artifact@v4
         with:
           name: deploiement
-          path: ${{ vars.WORK_DIR }}
+          path: ./deploy_files
 
-      - name: Sync files to hosting
-        uses: SamKirkland/FTP-Deploy-Action@4.0.0
+      - name: Sync files to HestiaCP via SFTP
+        uses: easingthemes/ssh-deploy@v5.1.0
         with:
-          server: ${{ secrets.ftp_prod_host }}
-          username: ${{ secrets.ftp_prod_usr }}
-          password: ${{ secrets.ftp_prod_password }}
+          REMOTE_HOST: ${{ secrets.ftp_prod_host }}
+          REMOTE_USER: ${{ secrets.ftp_prod_usr }}
+          REMOTE_PORT: 22
+          SERVER_PASSWORD: ${{ secrets.ftp_prod_password }}
+          SOURCE: "deploy_files/"
+          TARGET: "/home/${{ secrets.ftp_prod_usr }}/web/VOTRE_DOMAINE/public_html/"
+          ARGS: "-rlgoDzvc -i --delete"
